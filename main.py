@@ -107,7 +107,6 @@ class Ray:
         if k < 0:
             return None
         cos_theta = math.sqrt(max(0.0,k))
-        # direction formula adapted from original C# (consistent sign)
         new_dir = (d*eta - normal*(cos_theta + eta*sclr)).norm()
         return Ray(hit_point, hit_point + new_dir)
 
@@ -418,7 +417,7 @@ def build_scene():
 def get_camera_frame(scene):
     # choose a face of the room (side 0 of first figure is 'top' in our construction)
     room = scene[0]
-    # we'll take the first side (index 0) and compute its center and normal similar to C#
+    # we'll take the first side (index 0) and compute its center and normal
     up_left = room.sides[0].get_point(0)
     up_right = room.sides[0].get_point(1)
     down_right = room.sides[0].get_point(2)
@@ -513,7 +512,7 @@ def render():
     focus, up_left, up_right, down_left, down_right = get_camera_frame(scene)
 
     width = WIDTH; height = HEIGHT
-    # prepare pixel sampling just like C# get_pixels
+    # prepare pixel sampling
     pixels = [[None for _ in range(height)] for _ in range(width)]
     color_pixels = [[(0,0,0) for _ in range(height)] for _ in range(width)]
     step_up = (up_right - up_left) * (1.0 / (width - 1))
@@ -536,7 +535,6 @@ def render():
     for i in range(width):
         for j in range(height):
             r = Ray(focus, pixels[i][j])
-            # set start exactly at pixel point (as in C# they set r.start = pixels[i,j])
             r.start = pixels[i][j].copy()
             clr = ray_trace(scene, lights, r, MAX_RECURSION, 1.0)
             # normalize if >1
@@ -548,7 +546,6 @@ def render():
         if i%20==0:
             print("{}/{}".format(i, WIDTH))
 
-    # create image and save
     img = Image.new('RGB', (width, height))
     pix = img.load()
     for x in range(width):
